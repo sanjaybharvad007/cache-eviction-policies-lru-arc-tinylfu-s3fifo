@@ -1,5 +1,50 @@
-# Cache Eviction Policies
+# Cache Eviction Policies: LRU, LFU, ARC, W-TinyLFU and S3-FIFO Against the Optimum
 
-Six cache eviction policies in Go, measured against the offline optimum.
+**Six cache eviction policies implemented from scratch in Go, plus Belady's offline optimum as the ceiling, compared on workloads with fixed popularity, with a constant stream of new releases, and with one-time scans mixed in.**
 
-Work in progress.
+![Hit ratio by cache size](results/figures/fig1_hit_ratio.png)
+
+A content delivery network is a cache: each server holds a small part of the catalogue and has to keep the part people are about to ask for. Which object to throw out when the cache is full is the whole problem. This repository implements the policies in use today and measures how close each gets to the best possible.
+
+No dependencies beyond the Go standard library. About 1,100 lines including tests.
+
+| Question | Measured answer |
+|---|---|
+| How much better are modern policies than LRU? | With room for 1% of the catalogue: 45% of requests served from cache against 34%. |
+| How close is that to perfect? | The optimum, which knows the future, reaches 53%. |
+| What happens to LFU when popularity changes? | It collapses: 3.9% against LRU's 34%. |
+| Do one-time scans hurt? | With a cache of 10,000, LRU loses 28% of its hits. ARC, W-TinyLFU and S3-FIFO lose 20%, which is exactly the share of requests no cache could serve. |
+| Is one modern policy best? | No. W-TinyLFU is best when popularity is fixed and falls *below LRU* when it changes fast. |
+
+The workloads are synthetic. There is no production trace here.
+
+---
+
+## Contents
+
+1. [Summary of findings](#1-summary-of-findings)
+2. [The policies](#2-the-policies)
+3. [Setup](#3-setup)
+4. [Results](#4-results)
+5. [What did not work](#5-what-did-not-work)
+6. [Limitations](#6-limitations)
+7. [Reproducing](#7-reproducing)
+8. [Repository layout](#8-repository-layout)
+9. [Testing](#9-testing)
+10. [References](#10-references)
+
+---
+
+## 1. Summary of findings
+
+| # | Finding | Section |
+|---|---|---|
+| 1 | **Remembering frequency is worth 10 points of hit ratio.** On a fixed-popularity workload every policy that tracks how often objects are used beats LRU by 10 to 12 points at small cache sizes. | §4.1 |
+| 2 | **Plain LFU is as good as anything when popularity never changes, and useless when it does.** Its counts never expire, so yesterday's hits hold their slots forever. | §4.1, §4.2 |
+| 3 | **The three modern policies are within one point of each other** on fixed popularity and on scans. The choice between them is not about hit ratio there. | §4.1 |
+| 4 | **Fast change reverses the ranking.** With a new release every 2 requests, ARC leads (33.6%), LRU is second (31.9%), S3-FIFO third (30.6%) and W-TinyLFU last of the four (25.7%). | §4.2 |
+| 5 | **Every policy leaves 7 to 13 points on the table** against the optimum, at every size and on every workload. | §4.1 |
+| 6 | **Scans cost LRU 28% of its hits at a cache of 10,000** and the frequency-aware policies 20%, which is only the unservable share: a one-time object never earns a place in their protected part. At a cache of 1,000 the difference nearly vanishes. | §4.3 |
+| 7 | **The simplest policies are the fastest here.** LRU takes 51 ns per request; S3-FIFO, whose selling point is speed, takes 82 ns in this single-threaded implementation. Its advantage is under concurrency, which this project does not measure. | §4.4 |
+
+---
