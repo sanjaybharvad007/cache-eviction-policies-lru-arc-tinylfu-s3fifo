@@ -48,3 +48,19 @@ The workloads are synthetic. There is no production trace here.
 | 7 | **The simplest policies are the fastest here.** LRU takes 51 ns per request; S3-FIFO, whose selling point is speed, takes 82 ns in this single-threaded implementation. Its advantage is under concurrency, which this project does not measure. | §4.4 |
 
 ---
+
+## 2. The policies
+
+| Policy | Idea | Extra memory |
+|---|---|---|
+| FIFO | Evict whatever entered first. | none |
+| LRU | Evict whatever was used longest ago. | none |
+| LFU | Evict whatever has been used least often since it entered. | a counter per object |
+| ARC | Two lists, "seen once" and "seen more than once", plus the keys recently evicted from each. A request for an evicted key shows which list was cut too hard, and the split moves. | keys of up to one cache-full of evicted objects |
+| W-TinyLFU | A small LRU window for newcomers and a main area. An object leaving the window is admitted to the main area only if an approximate frequency count says it is more popular than the object it would displace. Counts are halved periodically. | a few bits per object |
+| S3-FIFO | Only FIFO queues. A small queue for newcomers; objects used more than once graduate to the main queue; keys of the rest are remembered for a while and go straight to the main queue if they return. | keys of evicted objects, two bits per object |
+| Belady | Evict the object whose next use is farthest in the future. Needs the whole request stream in advance. | the future |
+
+Details and the reasoning behind each implementation: [`docs/DESIGN.md`](docs/DESIGN.md).
+
+---
