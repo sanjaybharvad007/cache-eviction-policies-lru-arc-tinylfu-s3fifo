@@ -149,3 +149,12 @@ Most of every figure is the hash-map lookup that all six share. LFU pays for a h
 S3-FIFO was designed to scale across cores, since a hit only bumps a two-bit counter where LRU must relink a shared list. None of that shows on one thread.
 
 ---
+
+## 5. What did not work
+
+- **S3-FIFO crashed** in the first test run. When the cache was full, making room could trim the ghost queue and drop the very key being requested, which the code then tried to unlink a second time. The capacity test caught it within the first few thousand requests. The fix is to look the key up again after evicting.
+- **My ARC test was wrong about ARC.** I expected a loop slightly larger than the cache to fill ARC's "frequent" list. It never does: when the "recent" list fills the whole cache, ARC evicts from it without remembering the key, so the loop is never recognised. That is the algorithm as published. The test now checks something ARC does guarantee: objects used twice survive a flood of new ones.
+- **I expected S3-FIFO to be the fastest.** On one thread it is behind LRU (§4.4).
+- **I expected the modern policies to stay ahead of LRU everywhere.** W-TinyLFU falls 6 points below it under the fastest change (§4.2).
+
+---
