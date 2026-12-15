@@ -185,3 +185,26 @@ python3 scripts/report.py
 Traces are seeded, so hit ratios reproduce exactly. Speed depends on the machine.
 
 ---
+
+## 8. Repository layout
+
+```
+internal/
+  cache/
+    list.go      the Policy interface and an intrusive linked list
+    simple.go    FIFO, LRU, LFU and Belady's optimum
+    arc.go       ARC
+    tinylfu.go   count-min sketch and W-TinyLFU
+    s3fifo.go    S3-FIFO and the policy factory
+  trace/         Zipf, release-churn and scan workloads
+cmd/
+  cache-bench/   the experiments
+scripts/
+  report.py      figures and tables
+results/         measurements, tables, figures
+docs/
+  DESIGN.md          how each policy is implemented
+  EXPERIMENT_LOG.md  what was tried, in order
+```
+
+---
