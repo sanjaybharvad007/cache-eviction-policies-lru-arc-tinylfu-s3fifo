@@ -110,3 +110,19 @@ The figure at the top. Percent of requests served from cache:
 - **LFU's failure is total.** An object popular at the start accumulates a count no newcomer can catch, so the cache fills with things nobody asks for any more.
 - **The gap to the optimum never closes**: 6 to 9 points at the best, at every size.
 - **W-TinyLFU pays for its admission filter under change.** A new release has no history, so it is refused admission until it has been seen often enough, and by then it is already sliding down the ranking.
+
+### 4.2 Rate of change
+
+![Rate of change](results/figures/fig2_churn.png)
+
+Cache of 1,000:
+
+| Requests per new release | FIFO | LRU | LFU | ARC | W-TinyLFU | S3-FIFO | Optimal |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 30.6 | 34.2 | 30.2 | 44.6 | 44.7 | 45.1 | 53.3 |
+| 100 | 30.6 | 34.2 | 9.1 | 43.9 | 43.3 | 44.3 | 53.2 |
+| 20 | 30.5 | 33.9 | 3.8 | 41.5 | 39.0 | 41.4 | 52.5 |
+| 5 | 30.0 | 33.2 | 3.0 | 36.8 | 31.6 | 35.9 | 50.1 |
+| 2 | 29.3 | 31.9 | 2.4 | 33.6 | 25.7 | 30.6 | 46.1 |
+
+LRU and FIFO hardly care how fast things change: they never relied on history. The frequency-aware policies give back their advantage as history becomes worthless, and the one that leans on it hardest (W-TinyLFU) ends up worst. ARC, which adjusts how much it trusts recency, degrades most gracefully.
