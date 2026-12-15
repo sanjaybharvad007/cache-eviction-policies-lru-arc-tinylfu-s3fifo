@@ -208,3 +208,30 @@ docs/
 ```
 
 ---
+
+## 9. Testing
+
+- **FIFO, LRU and LFU equal slow reference implementations** hit for hit, on five traces at four cache sizes.
+- **No policy ever holds more than its capacity**, on all three workloads at six sizes including 1, 2 and 3; and except for W-TinyLFU (which may refuse admission) a key is present immediately after a miss on it.
+- **Nothing beats the optimum** on any workload, size or seed tested.
+- **The optimum is optimal**: on 60 short random traces it equals an exhaustive search over every possible eviction decision.
+- **Scan resistance**: ARC, W-TinyLFU and S3-FIFO each beat LRU on a scan-heavy trace.
+- **ARC** keeps twice-used objects through a flood of new keys; LRU loses them all.
+- **The frequency sketch** counts, and old counts fade.
+- **Workload generators**: the top object's frequency matches the Zipf formula within 3%; churn introduces new objects; scans are one-time and a fifth of requests; same seed, same trace.
+
+---
+
+## 10. References
+
+- Belady. *A Study of Replacement Algorithms for a Virtual-Storage Computer.* IBM Systems Journal, 1966.
+- Megiddo, Modha. *ARC: A Self-Tuning, Low Overhead Replacement Cache.* FAST 2003.
+- Einziger, Friedman, Manes. *TinyLFU: A Highly Efficient Cache Admission Policy.* ACM Transactions on Storage, 2017.
+- Yang, Zhang, Qiu, Yue, Rashmi. *FIFO Queues Are All You Need for Cache Eviction.* SOSP 2023. (S3-FIFO.)
+- Breslau, Cao, Fan, Phillips, Shenker. *Web Caching and Zipf-like Distributions: Evidence and Implications.* INFOCOM 1999.
+- Berger, Beckmann, Harchol-Balter. *Practical Bounds on Optimal Caching with Variable Object Sizes.* SIGMETRICS 2018.
+- Netflix Technology Blog. *Open Connect* and *EVCache* articles, for the setting.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
