@@ -29,3 +29,10 @@ Four lists: T1 (cached, seen once), T2 (cached, seen again), B1 and B2 (keys evi
 - Miss found nowhere: trim the ghost lists so that T1+B1 holds at most one cache-full and all four at most two, evict if full, admit to T1.
 
 Eviction takes from T1 if it is over target, otherwise from T2.
+
+## W-TinyLFU
+
+- **Sketch**: four rows of 4-bit counters, twice as many columns as the capacity (rounded up to a power of two). A key increments one counter per row; its estimate is the smallest of the four. After ten cache-fulls of increments every counter is halved.
+- **Window**: 1% of capacity, LRU. Every new object enters here, so a burst of new objects cannot be refused outright.
+- **Main**: segmented LRU. Admission goes to probation; a hit in probation promotes to protected (80% of main); overflow from protected falls back to probation.
+- **Admission**: the object leaving the window competes with the probation tail. The one with the higher estimate stays.
