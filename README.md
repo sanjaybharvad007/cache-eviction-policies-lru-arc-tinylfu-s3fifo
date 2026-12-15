@@ -158,3 +158,16 @@ S3-FIFO was designed to scale across cores, since a hit only bumps a two-bit cou
 - **I expected the modern policies to stay ahead of LRU everywhere.** W-TinyLFU falls 6 points below it under the fastest change (§4.2).
 
 ---
+
+## 6. Limitations
+
+- **Synthetic workloads.** Three generators with a handful of parameters. Real request streams have daily cycles, correlated bursts and size distributions that these do not.
+- **Unit-size objects.** Every object takes one slot. Real caches hold objects of very different sizes, and byte hit ratio then matters as much as object hit ratio. Belady's rule is only optimal for equal sizes.
+- **Single-threaded.** No concurrency, so nothing here speaks to lock contention, which is a main reason S3-FIFO and Caffeine's design exist.
+- **No time-to-live, no invalidation, no cost of a miss** beyond counting it.
+- **Parameters are the published defaults** (window 1%, small queue 10%, protected segment 80%) and were not tuned. Caffeine adapts its window size at run time; this W-TinyLFU does not, which probably explains part of its weakness under change.
+- **ARC, W-TinyLFU and S3-FIFO are implemented from their papers' descriptions** and checked for invariants and expected behaviour, not against the authors' code.
+- **Memory overhead is described, not measured.**
+- **Three seeds**; hit ratios vary by a few tenths of a point between them.
+
+---
