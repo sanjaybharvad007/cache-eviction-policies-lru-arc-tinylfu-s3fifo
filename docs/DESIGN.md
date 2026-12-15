@@ -46,3 +46,7 @@ Eviction takes from T1 if it is over target, otherwise from T2.
 - A miss on a ghost key enters main directly.
 
 After making room, the requested key is looked up again: eviction can trim the ghost queue and remove it.
+
+## Workloads
+
+Zipf sampling inverts a precomputed cumulative distribution, so any exponent works. Keys are passed through a random permutation so popularity is unrelated to key value. The release workload keeps an array of "which object holds each rank" and inserts a new object near the top at a fixed interval, shifting the rest down.
