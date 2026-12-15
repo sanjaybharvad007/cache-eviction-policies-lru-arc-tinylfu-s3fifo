@@ -36,3 +36,13 @@ Eviction takes from T1 if it is over target, otherwise from T2.
 - **Window**: 1% of capacity, LRU. Every new object enters here, so a burst of new objects cannot be refused outright.
 - **Main**: segmented LRU. Admission goes to probation; a hit in probation promotes to protected (80% of main); overflow from protected falls back to probation.
 - **Admission**: the object leaving the window competes with the probation tail. The one with the higher estimate stays.
+
+## S3-FIFO
+
+- **Small queue**, 10% of capacity; **main queue**, 90%; **ghost queue** of keys, as long as the main queue.
+- A hit increments a counter capped at 3 and moves nothing.
+- Evicting from the small queue: if the object was hit more than once it moves to main, otherwise its key moves to the ghost queue.
+- Evicting from main: an object with a non-zero counter is reinserted with the counter decremented; one with zero leaves.
+- A miss on a ghost key enters main directly.
+
+After making room, the requested key is looked up again: eviction can trim the ghost queue and remove it.
