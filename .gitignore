@@ -1,0 +1,3 @@
+/cache-bench
+__pycache__/
+*.pyc
