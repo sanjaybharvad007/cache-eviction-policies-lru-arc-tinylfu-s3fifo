@@ -126,3 +126,14 @@ Cache of 1,000:
 | 2 | 29.3 | 31.9 | 2.4 | 33.6 | 25.7 | 30.6 | 46.1 |
 
 LRU and FIFO hardly care how fast things change: they never relied on history. The frequency-aware policies give back their advantage as history becomes worthless, and the one that leans on it hardest (W-TinyLFU) ends up worst. ARC, which adjusts how much it trusts recency, degrades most gracefully.
+
+### 4.3 Scans
+
+| Cache size | LRU | ARC | W-TinyLFU | S3-FIFO | Optimal |
+|---:|---:|---:|---:|---:|---:|
+| 1,000 | 26.9 | 35.7 | 35.8 | 36.1 | 42.7 |
+| 10,000 | 43.4 | 53.5 | 53.7 | 53.8 | 61.5 |
+
+One request in five is for an object that will never be asked for again, so every policy must lose about a fifth of its hits, and the optimum does (53.4 → 42.7 and 77.0 → 61.5, both 20%).
+
+ARC, W-TinyLFU and S3-FIFO lose that fifth and nothing more at either size. LRU loses 28% at 10,000 (60.4 → 43.4), because each 5,000-object sweep pushes out half of what it held. At 1,000 it loses 21%, hardly more than the others: a cache that small is flushed completely by each sweep but refills within a few thousand requests, long before the next one.
