@@ -171,3 +171,17 @@ S3-FIFO was designed to scale across cores, since a hit only bumps a two-bit cou
 - **Three seeds**; hit ratios vary by a few tenths of a point between them.
 
 ---
+
+## 7. Reproducing
+
+Requirements: Go 1.22 or later. Python with matplotlib only to redraw figures.
+
+```bash
+go test ./...                    # 12 tests, a few seconds
+go run ./cmd/cache-bench         # all experiments, about 2 minutes
+python3 scripts/report.py
+```
+
+Traces are seeded, so hit ratios reproduce exactly. Speed depends on the machine.
+
+---
