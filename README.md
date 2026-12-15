@@ -137,3 +137,15 @@ LRU and FIFO hardly care how fast things change: they never relied on history. T
 One request in five is for an object that will never be asked for again, so every policy must lose about a fifth of its hits, and the optimum does (53.4 → 42.7 and 77.0 → 61.5, both 20%).
 
 ARC, W-TinyLFU and S3-FIFO lose that fifth and nothing more at either size. LRU loses 28% at 10,000 (60.4 → 43.4), because each 5,000-object sweep pushes out half of what it held. At 1,000 it loses 21%, hardly more than the others: a cache that small is flushed completely by each sweep but refills within a few thousand requests, long before the next one.
+
+### 4.4 Speed
+
+![Speed](results/figures/fig3_speed.png)
+
+Nanoseconds per request, cache of 10,000, one thread: FIFO 46, LRU 51, S3-FIFO 82, W-TinyLFU 92, ARC 94, LFU 108.
+
+Most of every figure is the hash-map lookup that all six share. LFU pays for a heap; ARC and S3-FIFO for a second map entry per evicted key; W-TinyLFU for four counter updates per request.
+
+S3-FIFO was designed to scale across cores, since a hit only bumps a two-bit counter where LRU must relink a shared list. None of that shows on one thread.
+
+---
