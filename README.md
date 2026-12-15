@@ -64,3 +64,20 @@ The workloads are synthetic. There is no production trace here.
 Details and the reasoning behind each implementation: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ---
+
+## 3. Setup
+
+- **Catalogue**: 100,000 objects of equal size. Cache sizes from 100 to 30,000 objects (0.1% to 30%).
+- **Requests**: 2,000,000 per run, three seeds per setting.
+- **Workloads**:
+
+| Name | Description |
+|---|---|
+| Fixed popularity | Zipf with exponent 0.9: the same objects are popular throughout. |
+| New releases | The same popularity curve over ranks, but every 20 requests a brand-new object enters somewhere in the top 1% and everything below it slides down. 173,000 distinct objects are requested in all. |
+| Scans | Fixed popularity, with a sweep of 5,000 never-repeated objects after every 20,000 requests: one request in five. |
+
+- **Measure**: hit ratio, the share of requests found in the cache. Speed is nanoseconds per request on one thread.
+- **Machine**: 2 cores of an Intel Xeon at 2.3 GHz, Go 1.24.
+
+---
