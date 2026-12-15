@@ -81,3 +81,32 @@ Details and the reasoning behind each implementation: [`docs/DESIGN.md`](docs/DE
 - **Machine**: 2 cores of an Intel Xeon at 2.3 GHz, Go 1.24.
 
 ---
+
+## 4. Results
+
+Full tables: [`results/tables.md`](results/tables.md).
+
+### 4.1 Hit ratio by cache size
+
+The figure at the top. Percent of requests served from cache:
+
+**Fixed popularity**
+
+| Cache size | FIFO | LRU | LFU | ARC | W-TinyLFU | S3-FIFO | Optimal |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 13.2 | 15.6 | 26.6 | 27.0 | 26.8 | 27.4 | 33.5 |
+| 1,000 | 30.6 | 34.2 | 44.2 | 44.6 | 44.9 | 45.1 | 53.4 |
+| 10,000 | 56.3 | 60.4 | 66.7 | 66.3 | 67.5 | 67.1 | 77.0 |
+
+**New releases**
+
+| Cache size | FIFO | LRU | LFU | ARC | W-TinyLFU | S3-FIFO | Optimal |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 13.2 | 15.6 | 1.2 | 26.4 | 26.0 | 26.7 | 33.4 |
+| 1,000 | 30.5 | 34.0 | 3.9 | 41.5 | 39.0 | 41.4 | 52.5 |
+| 10,000 | 55.2 | 58.1 | 18.5 | 60.1 | 56.3 | 60.5 | 74.8 |
+
+- **A tenfold larger cache buys about 10 points with a good policy; a better policy buys about 10 points for free.** At 1,000 objects, S3-FIFO matches what LRU needs roughly 3,000 for.
+- **LFU's failure is total.** An object popular at the start accumulates a count no newcomer can catch, so the cache fills with things nobody asks for any more.
+- **The gap to the optimum never closes**: 6 to 9 points at the best, at every size.
+- **W-TinyLFU pays for its admission filter under change.** A new release has no history, so it is refused admission until it has been seen often enough, and by then it is already sliding down the ranking.
