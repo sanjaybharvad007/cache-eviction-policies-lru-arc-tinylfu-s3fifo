@@ -18,3 +18,14 @@ A backward pass over the trace records, for each position, where the same key is
 - on a miss, if the incoming object's next use is farther than everything cached, it is not admitted at all. Without this the "optimum" would be beaten by a policy that declines to cache one-time objects.
 
 A test compares it with exhaustive search over all eviction choices on short traces.
+
+## ARC
+
+Four lists: T1 (cached, seen once), T2 (cached, seen again), B1 and B2 (keys evicted from each). `p` is the target size of T1.
+
+- Hit in T1 or T2: move to the front of T2.
+- Miss found in B1: recency was under-served; raise `p`, evict one object, admit the key to T2.
+- Miss found in B2: frequency was under-served; lower `p`, evict, admit to T2.
+- Miss found nowhere: trim the ghost lists so that T1+B1 holds at most one cache-full and all four at most two, evict if full, admit to T1.
+
+Eviction takes from T1 if it is over target, otherwise from T2.
